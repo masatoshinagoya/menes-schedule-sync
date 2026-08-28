@@ -27,8 +27,11 @@ jobs:
           ESTAMA_USERNAME: ${{ secrets.ESTAMA_USERNAME }}
           ESTAMA_PASSWORD: ${{ secrets.ESTAMA_PASSWORD }}
 
-      - name: Upload debug artifacts on failure
-        if: failure()
+      # TEMPORARY: always() instead of failure() to capture debug HTML/screenshots
+      # even on success, for diagnosing the week/days date-offset bug. Revert to
+      # `if: failure()` once the offset is confirmed fixed.
+      - name: Upload debug artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: debug-artifacts

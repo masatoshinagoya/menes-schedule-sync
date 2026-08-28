@@ -1,0 +1,14 @@
+{
+  "name": "menes-schedule-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Scrape therapist attendance schedules from source sites and normalize them into a common JSON format.",
+  "type": "commonjs",
+  "scripts": {
+    "postinstall": "playwright install --with-deps chromium",
+    "scrape:estama": "node scripts/scrape-estama.js"
+  },
+  "dependencies": {
+    "playwright": "^1.47.0"
+  }
+}

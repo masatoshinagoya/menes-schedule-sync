@@ -59,7 +59,7 @@ function scheduleParamsForDate(targetISO) {
   return { week, days };
 }
 
-const DEBUG_DIR = process.env.SCRAPE_DEBUG_DIR;
+const DEBUG_DIR = process.env.SCRAPE_DEBUG_DIR || path.join(__dirname, '..', 'debug');
 
 async function dumpDebug(page, label) {
   if (!DEBUG_DIR) return;
@@ -69,7 +69,12 @@ async function dumpDebug(page, label) {
 }
 
 async function login(page) {
-  await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded' });
+  try {
+    await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  } catch (err) {
+    await dumpDebug(page, 'login-goto-error');
+    throw err;
+  }
   await dumpDebug(page, 'login-page');
 
   try {
@@ -98,7 +103,12 @@ async function login(page) {
 async function scrapeSchedule(page, date) {
   const { week, days } = scheduleParamsForDate(date);
   const url = `${SCHEDULE_URL}?view=daily&week=${week}&days=${days}`;
-  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  } catch (err) {
+    await dumpDebug(page, 'schedule-goto-error');
+    throw err;
+  }
   await dumpDebug(page, 'schedule-page');
 
   // Therapist columns are identified by a shared data-idx between the

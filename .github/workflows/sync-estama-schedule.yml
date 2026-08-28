@@ -25,6 +25,15 @@ jobs:
           ESTAMA_USERNAME: ${{ secrets.ESTAMA_USERNAME }}
           ESTAMA_PASSWORD: ${{ secrets.ESTAMA_PASSWORD }}
 
+      - name: Upload debug artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-artifacts
+          path: debug/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Commit updated schedule.json
         run: |
           git config user.name "github-actions[bot]"

@@ -9,9 +9,14 @@
  * (set as GitHub Secrets in Actions, or in a local untracked .env for testing).
  *
  * The schedule page has no direct "?date=" param: it takes a `week` (7-day
- * block offset from today) and `days` (0-6 offset within that block), so a
- * target date is converted to those two numbers relative to "today" in
- * Asia/Tokyo. Only today or future dates are viewable (site has no past view).
+ * block offset) and `days` (0-6 offset within that block), so a target date
+ * is converted to those two numbers relative to "today" in Asia/Tokyo. Only
+ * today or future dates are viewable (site has no past view).
+ *
+ * Quirk confirmed from the site's own day-picker links (debug/schedule-page.html):
+ * for week=0, days=0..6 map to (yesterday, today, tomorrow, ...) - i.e. `days`
+ * is anchored one day *before* today, not at today. So the offset fed into
+ * week/days must be diffDays + 1, not diffDays (see scheduleParamsForDate).
  */
 const path = require('path');
 const fs = require('fs');
@@ -54,8 +59,10 @@ function scheduleParamsForDate(targetISO) {
       `Target date ${targetISO} is before today (${today}); the schedule page only shows today onward.`
     );
   }
-  const week = Math.floor(diffDays / 7);
-  const days = diffDays - week * 7;
+  // days=0 on the site is yesterday, not today, so shift by one before splitting.
+  const offset = diffDays + 1;
+  const week = Math.floor(offset / 7);
+  const days = offset - week * 7;
   return { week, days };
 }
 
